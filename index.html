@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Online</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>♟️ Chess Online</h1>
+            <div class="game-info">
+                <div class="player-info">
+                    <span id="player-color">White</span> to move
+                </div>
+                <div class="game-status" id="game-status"></div>
+            </div>
+        </div>
+        
+        <div class="game-board-container">
+            <div class="board" id="chess-board"></div>
+        </div>
+        
+        <div class="game-controls">
+            <button id="new-game-btn">New Game</button>
+            <button id="copy-link-btn">Copy Invite Link</button>
+            <button id="resign-btn">Resign</button>
+        </div>
+        
+        <div class="room-info">
+            <div>Room ID: <span id="room-id">-</span></div>
+            <div>Players: <span id="player-count">1/2</span></div>
+        </div>
+    </div>
+    
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="chess-engine.js"></script>
+    <script src="chess-ui.js"></script>
+    <script src="chess-network.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

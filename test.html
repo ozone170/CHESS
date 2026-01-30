@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Engine Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .test { margin: 10px 0; }
+        .pass { color: green; }
+        .fail { color: red; }
+        .board { font-family: monospace; white-space: pre; }
+    </style>
+</head>
+<body>
+    <h1>Chess Engine Test Suite</h1>
+    <div id="test-results"></div>
+    
+    <script src="chess-engine.js"></script>
+    <script>
+        class ChessEngineTest {
+            constructor() {
+                this.results = document.getElementById('test-results');
+                this.runTests();
+            }
+
+            log(message, isPass = true) {
+                const div = document.createElement('div');
+                div.className = `test ${isPass ? 'pass' : 'fail'}`;
+                div.textContent = `${isPass ? '✓' : '✗'} ${message}`;
+                this.results.appendChild(div);
+            }
+
+            runTests() {
+                this.log('Starting Chess Engine Tests...');
+                
+                this.testInitialization();
+                this.testPawnMoves();
+                this.testRookMoves();
+                this.testKnightMoves();
+                this.testBishopMoves();
+                this.testQueenMoves();
+                this.testKingMoves();
+                this.testCheckDetection();
+                this.testFENConversion();
+                this.testGameFlow();
+                
+                this.log('All tests completed!');
+            }
+
+            testInitialization() {
+                const engine = new ChessEngine();
+                
+                // Test initial board setup
+                this.log('Initial board setup', 
+                    engine.getPiece(0, 0) === 'r' && 
+                    engine.getPiece(7, 4) === 'K' &&
+                    engine.currentTurn === 'white'
+                );
+                
+                // Test position conversion
+                this.log('Position conversion', 
+                    engine.positionToAlgebraic(0, 0) === 'a8' &&
+                    engine.positionToAlgebraic(7, 7) === 'h1'
+                );
+            }
+
+            testPawnMoves() {
+                const engine = new ChessEngine();
+                
+                // Test white pawn initial moves
+                const whitePawnMoves = engine.getLegalMoves(6, 4); // e2
+                this.log('White pawn initial moves', 
+                    whitePawnMoves.length === 2 &&
+                    whitePawnMoves.some(m => m[0] === 5 && m[1] === 4) &&
+                    whitePawnMoves.some(m => m[0] === 4 && m[1] === 4)
+                );
+                
+                // Test pawn capture
+                engine.board[5][3] = 'p'; // Place black pawn for capture
+                const captureMove = engine.getLegalMoves(6, 4);
+                this.log('Pawn capture detection', 
+                    captureMove.some(m => m[0] === 5 && m[1] === 3)
+                );
+            }
+
+            testRookMoves() {
+                const engine = new ChessEngine();
+                
+                // Clear path for rook
+                engine.board[7][1] = null; // Remove knight
+                engine.board[7][2] = null; // Remove bishop
+                engine.board[7][3] = null; // Remove queen
+                
+                const rookMoves = engine.getLegalMoves(7, 0); // a1 rook
+                this.log('Rook horizontal moves', rookMoves.length > 0);
+            }
+
+            testKnightMoves() {
+                const engine = new ChessEngine();
+                
+                const knightMoves = engine.getLegalMoves(7, 1); // b1 knight
+                this.log('Knight L-shaped moves', 
+                    knightMoves.length === 2 && // Should have 2 legal moves initially
+                    knightMoves.some(m => m[0] === 5 && m[1] === 0) &&
+                    knightMoves.some(m => m[0] === 5 && m[1] === 2)
+                );
+            }
+
+            testBishopMoves() {
+                const engine = new ChessEngine();
+                
+                // Move pawn to free bishop
+                engine.makeMove(6, 3, 4, 3); // d2-d4
+                engine.currentTurn = 'white'; // Reset turn for test
+                
+                const bishopMoves = engine.getLegalMoves(7, 2); // c1 bishop
+                this.log('Bishop diagonal moves', bishopMoves.length > 0);
+            }
+
+            testQueenMoves() {
+                const engine = new ChessEngine();
+                
+                // Clear path for queen
+                engine.board[6][3] = null; // Remove pawn
+                
+                const queenMoves = engine.getLegalMoves(7, 3); // d1 queen
+                this.log('Queen combined moves', queenMoves.length > 0);
+            }
+
+            testKingMoves() {
+                const engine = new ChessEngine();
+                
+                // Move pawn to free king
+                engine.board[6][4] = null; // Remove pawn in front of king
+                
+                const kingMoves = engine.getLegalMoves(7, 4); // e1 king
+                this.log('King single square moves', kingMoves.length === 1);
+            }
+
+            testCheckDetection() {
+                const engine = new ChessEngine();
+                
+                // Set up a check position
+                engine.board = [
+                    [null, null, null, null, 'k', null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, 'R', null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, 'K', null, null, null]
+                ];
+                
+                this.log('Check detection', engine.isInCheck('black'));
+            }
+
+            testFENConversion() {
+                const engine = new ChessEngine();
+                const initialFEN = engine.toFEN();
+                
+                const newEngine = new ChessEngine();
+                newEngine.fromFEN(initialFEN);
+                
+                this.log('FEN conversion', 
+                    newEngine.currentTurn === 'white' &&
+                    newEngine.getPiece(0, 0) === 'r'
+                );
+            }
+
+            testGameFlow() {
+                const engine = new ChessEngine();
+                
+                // Test a simple move sequence
+                const move1 = engine.makeMove(6, 4, 4, 4); // e2-e4
+                const move2 = engine.makeMove(1, 4, 3, 4); // e7-e5
+                
+                this.log('Basic move sequence', 
+                    move1 && move2 && 
+                    engine.currentTurn === 'white' &&
+                    engine.getPiece(4, 4) === 'P' &&
+                    engine.getPiece(3, 4) === 'p'
+                );
+                
+                // Test illegal move rejection
+                const illegalMove = engine.makeMove(4, 4, 2, 4); // Illegal pawn move
+                this.log('Illegal move rejection', !illegalMove);
+            }
+        }
+
+        // Run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChessEngineTest();
+        });
+    </script>
+</body>
+</html>
